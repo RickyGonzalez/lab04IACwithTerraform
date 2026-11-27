@@ -1,6 +1,6 @@
-# $\mathord{{\color{#844FBA}\rule[0.900em]{0.049em}{0.56em}\rule[0.872em]{0.049em}{0.56em}\rule[0.844em]{0.049em}{0.56em}\rule[0.816em]{0.049em}{0.56em}\rule[0.788em]{0.049em}{0.56em}\rule[0.760em]{0.049em}{0.56em}\rule[0.732em]{0.049em}{0.56em}\rule[0.704em]{0.049em}{0.56em}\rule[0.676em]{0.049em}{0.56em}\rule[0.648em]{0.049em}{0.56em}}\kern0.05em{\color{#844FBA}\rlap{\rule[-0.045em]{0.049em}{0.56em}}\rule[0.585em]{0.049em}{0.56em}\rlap{\rule[-0.073em]{0.049em}{0.56em}}\rule[0.557em]{0.049em}{0.56em}\rlap{\rule[-0.101em]{0.049em}{0.56em}}\rule[0.529em]{0.049em}{0.56em}\rlap{\rule[-0.129em]{0.049em}{0.56em}}\rule[0.501em]{0.049em}{0.56em}\rlap{\rule[-0.157em]{0.049em}{0.56em}}\rule[0.473em]{0.049em}{0.56em}\rlap{\rule[-0.185em]{0.049em}{0.56em}}\rule[0.445em]{0.049em}{0.56em}\rlap{\rule[-0.213em]{0.049em}{0.56em}}\rule[0.417em]{0.049em}{0.56em}\rlap{\rule[-0.241em]{0.049em}{0.56em}}\rule[0.389em]{0.049em}{0.56em}\rlap{\rule[-0.269em]{0.049em}{0.56em}}\rule[0.361em]{0.049em}{0.56em}\rlap{\rule[-0.297em]{0.049em}{0.56em}}\rule[0.333em]{0.049em}{0.56em}}\kern0.05em{\color{#5C4EE5}\rule[0.300em]{0.049em}{0.56em}\rule[0.328em]{0.049em}{0.56em}\rule[0.356em]{0.049em}{0.56em}\rule[0.384em]{0.049em}{0.56em}\rule[0.412em]{0.049em}{0.56em}\rule[0.440em]{0.049em}{0.56em}\rule[0.468em]{0.049em}{0.56em}\rule[0.496em]{0.049em}{0.56em}\rule[0.524em]{0.049em}{0.56em}\rule[0.552em]{0.049em}{0.56em}}}$ Lab 04 · Deploy an Azure network with Terraform
+# Lab 4 — Terraform Networking with Azure
 
-This lab uses Terraform after logging into the Azure CLI in Visual Studio Code to build a network in East US, then add a network security group (NSG) in a second deployment. The two plans illustrate how a team can review a proposed network change before applying it to an existing environment.
+This lab uses Terraform after logging into the Azure CLI in Visual Studio Code to build a network in East US, then add a network security group (NSG) in a second deployment. The two plans illustrate the incremental model: first the virtual network and subnet, then the NSG.
 
 ## Architecture
 
@@ -8,7 +8,7 @@ The resource group contains the virtual network and the NSG. The subnet belongs 
 
 ```mermaid
 flowchart TD
-    TF(["Terraform · Azure Cloud Shell"])
+    TF(["Terraform · Visual Studio Code"])
     subgraph RG["Resource group · rg-lab04-tf-ricky · East US"]
         subgraph VN["Virtual network · vnet-terraform"]
             SPACE["Address space · 10.0.0.0/16"]
@@ -27,26 +27,26 @@ flowchart TD
     style NSG fill:#F1EAFE,color:#402077,stroke:#825AB1
 ```
 
-## 1. Prepare Cloud Shell
+## 1. Prepare Visual Studio Code
 
-Open **Cloud Shell** in the Azure portal and select **Bash**. Use a subscription where you can create a resource group and networking resources. Choose persistent storage if you plan to resume the lab in another session. Check the active subscription and confirm the example resource group name is available.
+Open Visual Studio Code and install the Azure CLI and Terraform extensions if they are not already available. Open a terminal in Visual Studio Code. Sign in to Azure CLI and verify the subscription and resource group before writing the Terraform configuration.
 
 ```bash
+az login
 az account show --query '{subscription:name, id:id}' --output table
 az group exists --name rg-lab04-tf-ricky
 ```
 
 If the second command returns `true`, choose a fresh group name and substitute it throughout the lab. Keep this resource group dedicated to the lab so cleanup is predictable.
 
-```bash
-mkdir -p ~/terraform-lab
-cd ~/terraform-lab
-code main.tf
-```
+1. In Visual Studio Code, select **File → Open Folder** and choose or create a folder for the lab.
+2. Open a new terminal with **Terminal → New Terminal**.
+3. Create a Terraform file by selecting **File → New Text File**, then save it as `main.tf` in the open folder.
+4. Select **File → Save All** before running Terraform commands.
 
 ## 2. Define the network
 
-Paste the following into `main.tf` and save it. The VNet reads its location and resource group name from the resource group block. The subnet references the VNet by name. Terraform uses those references to create the resources in dependency order.
+Enter the following in `main.tf` and save it. The VNet reads its location and resource group name from the resource group block. The subnet references the VNet by name. Terraform uses those references to determine resource order.
 
 ```hcl
 terraform {
@@ -82,9 +82,9 @@ resource "azurerm_subnet" "subnet" {
 }
 ```
 
-## $\mathord{{\color{#844FBA}\rule[0.900em]{0.049em}{0.56em}\rule[0.872em]{0.049em}{0.56em}\rule[0.844em]{0.049em}{0.56em}\rule[0.816em]{0.049em}{0.56em}\rule[0.788em]{0.049em}{0.56em}\rule[0.760em]{0.049em}{0.56em}\rule[0.732em]{0.049em}{0.56em}\rule[0.704em]{0.049em}{0.56em}\rule[0.676em]{0.049em}{0.56em}\rule[0.648em]{0.049em}{0.56em}}\kern0.05em{\color{#844FBA}\rlap{\rule[-0.045em]{0.049em}{0.56em}}\rule[0.585em]{0.049em}{0.56em}\rlap{\rule[-0.073em]{0.049em}{0.56em}}\rule[0.557em]{0.049em}{0.56em}\rlap{\rule[-0.101em]{0.049em}{0.56em}}\rule[0.529em]{0.049em}{0.56em}\rlap{\rule[-0.129em]{0.049em}{0.56em}}\rule[0.501em]{0.049em}{0.56em}\rlap{\rule[-0.157em]{0.049em}{0.56em}}\rule[0.473em]{0.049em}{0.56em}\rlap{\rule[-0.185em]{0.049em}{0.56em}}\rule[0.445em]{0.049em}{0.56em}\rlap{\rule[-0.213em]{0.049em}{0.56em}}\rule[0.417em]{0.049em}{0.56em}\rlap{\rule[-0.241em]{0.049em}{0.56em}}\rule[0.389em]{0.049em}{0.56em}\rlap{\rule[-0.269em]{0.049em}{0.56em}}\rule[0.361em]{0.049em}{0.56em}\rlap{\rule[-0.297em]{0.049em}{0.56em}}\rule[0.333em]{0.049em}{0.56em}}\kern0.05em{\color{#5C4EE5}\rule[0.300em]{0.049em}{0.56em}\rule[0.328em]{0.049em}{0.56em}\rule[0.356em]{0.049em}{0.56em}\rule[0.384em]{0.049em}{0.56em}\rule[0.412em]{0.049em}{0.56em}\rule[0.440em]{0.049em}{0.56em}\rule[0.468em]{0.049em}{0.56em}\rule[0.496em]{0.049em}{0.56em}\rule[0.524em]{0.049em}{0.56em}\rule[0.552em]{0.049em}{0.56em}}}$ 3. Preview, deploy, and verify
+## 3. Initialize and apply
 
-Run these commands from the directory containing `main.tf`.
+Run these commands from the integrated terminal in the directory containing `main.tf`.
 
 ```bash
 terraform init
@@ -95,11 +95,11 @@ terraform plan
 
 For a fresh deployment, expect **3 to add, 0 to change, 0 to destroy**. Run `terraform apply`, review the displayed plan again, and type `yes` to proceed.
 
-In the Azure portal, open **Resource groups → rg-lab04-tf-ricky → vnet-terraform → Subnets**. Confirm that `snet-backend` has the prefix `10.0.1.0/24`. The resource group overview lists the VNet. Its **Subnets** page shows the child subnet.
+In the Azure portal, open **Resource groups → rg-lab04-tf-ricky → vnet-terraform → Subnets**. Confirm that `snet-backend` has the prefix `10.0.1.0/24`. The resource group overview lists the VNet and its associated resources.
 
 ## 4. Add the network security group
 
-Append this block to the same `main.tf` and save the file. It creates an NSG with Azure's default rules.
+Append this block to the same `main.tf` and save the file in Visual Studio Code. It creates an NSG with Azure's default rules.
 
 ```hcl
 resource "azurerm_network_security_group" "nsg" {
@@ -109,13 +109,13 @@ resource "azurerm_network_security_group" "nsg" {
 }
 ```
 
-Run `terraform plan`. With the original deployment intact, expect **1 to add, 0 to change, 0 to destroy**. The new entry should be `azurerm_network_security_group.nsg`. Run `terraform apply`, review the plan, and confirm with `yes`.
+Run `terraform plan`. With the original deployment intact, expect **1 to add, 0 to change, 0 to destroy**. The new entry should be `azurerm_network_security_group.nsg`. Run `terraform apply`, review the plan, and type `yes`.
 
-Refresh the resource group overview to find `nsg-web` alongside `vnet-terraform`. Run `terraform state list` to see all four Terraform resource addresses. A final `terraform plan` should report **No changes**.
+Refresh the resource group overview to find `nsg-web` alongside `vnet-terraform`. Run `terraform state list` to see all four Terraform resource addresses. A final `terraform plan` should report **0 to add, 0 to change, 0 to destroy**.
 
 ## 5. Clean up
 
-From the same project directory, run `terraform destroy`. Review the four resources in the destruction plan and confirm with `yes`. Verify that Azure has removed the group.
+From the same project directory in the Visual Studio Code terminal, run `terraform destroy`. Review the four resources in the destruction plan and confirm with `yes`. Verify that Azure has removed the group.
 
 ```bash
 az group exists --name rg-lab04-tf-ricky
@@ -125,7 +125,7 @@ Expected result after cleanup is `false`.
 
 ## State and version control
 
-Terraform records Azure resource IDs in `terraform.tfstate` so it can match configuration blocks to existing resources on later runs. Keep that state available through cleanup. When publishing the configuration to GitHub, commit `main.tf` and `.terraform.lock.hcl`. Add the following entries to `.gitignore` to keep local state, backups, and downloaded provider files out of the repository.
+Terraform records Azure resource IDs in `terraform.tfstate` so it can match configuration blocks to existing resources on later runs. Keep that state available through cleanup. When publishing the project, add this `.gitignore` file to avoid accidentally committing provider binaries or Terraform state.
 
 ```gitignore
 .terraform/
