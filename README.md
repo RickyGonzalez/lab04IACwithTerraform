@@ -2,6 +2,10 @@
 
 This lab uses Terraform after logging into the Azure CLI in Visual Studio Code to build a network in East US, then add a network security group (NSG) in a second deployment. The two plans illustrate the incremental model: first the virtual network and subnet, then the NSG.
 
+## Use Case
+
+Standardize Infrastructure without having to click through a portal. Needed in large scale environments where clicking around the portal can lead to misconfigurations.
+
 ## Architecture
 
 The resource group contains the virtual network and the NSG. The subnet belongs to the virtual network. The lab leaves the NSG unassociated, so its rules have no effect on subnet traffic.
