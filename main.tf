@@ -52,6 +52,7 @@ resource "azurerm_subnet" "subnet" {
 
 }
 
+# Added after the first deployment to add an NSG rule.
 resource "azurerm_network_security_group" "nsg" {
 
   name                = "nsg-web"
